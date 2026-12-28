@@ -1,0 +1,40 @@
+name: Coding activity (WakaTime)
+
+# Fills the waka section of README.md with your WakaTime language totals.
+# It skips cleanly until a repository secret named WAKATIME_API_KEY exists.
+on:
+  schedule:
+    - cron: "30 0 * * *" # every day at 00:30 UTC, after the stats cards
+  workflow_dispatch:
+
+jobs:
+  update-readme:
+    name: Update coding activity
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      HAS_WAKATIME_KEY: ${{ secrets.WAKATIME_API_KEY != '' }}
+    steps:
+      - name: Waiting for a WakaTime key
+        if: env.HAS_WAKATIME_KEY != 'true'
+        run: echo "Add a repository secret named WAKATIME_API_KEY to fill the Coding Activity section."
+
+      - uses: athul/waka-readme@master
+        if: env.HAS_WAKATIME_KEY == 'true'
+        with:
+          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+          SECTION_NAME: waka
+          SHOW_TITLE: true
+          BLOCKS: ░▒▓█
+          CODE_LANG: rust
+          TIME_RANGE: all_time
+          LANG_COUNT: 5
+          SHOW_TIME: true
+          SHOW_TOTAL: true
+          SHOW_MASKED_TIME: false
+          STOP_AT_OTHER: true
+          IGNORED_LANGUAGES: YAML JSON TOML Markdown
+          COMMIT_MESSAGE: "chore: update coding activity"
+          TARGET_BRANCH: main
+          TARGET_PATH: README.md

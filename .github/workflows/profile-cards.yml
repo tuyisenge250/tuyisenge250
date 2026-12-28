@@ -1,0 +1,24 @@
+name: Profile stats cards
+
+# Builds the GitHub Stats cards into profile-summary-card-output/ in this repo,
+# so the README does not depend on a shared, rate-limited card server.
+on:
+  schedule:
+    - cron: "0 0 * * *" # every day at 00:00 UTC
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Generate summary cards
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: vn7n24fzkq/github-profile-summary-cards@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          USERNAME: ${{ github.repository_owner }}
+          BRANCH_NAME: main
+          TIME_ZONE: Africa/Kigali
